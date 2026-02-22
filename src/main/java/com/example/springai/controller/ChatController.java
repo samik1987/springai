@@ -1,10 +1,13 @@
 package com.example.springai.controller;
 
+import com.example.springai.models.AiResponse;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,8 +17,16 @@ public class ChatController {
     private final OpenAiChatModel _openAiChatModel;
     private final OllamaChatModel _ollamaChatModel;
 
+
+
     @Autowired
-    private ChatClient _chatClient;
+    @Qualifier("OllamaChatClient")
+    private ChatClient _ollamaChatClient;
+
+    @Autowired
+    @Qualifier("OpenAiChatClient")
+    private ChatClient _openAiChatClient;
+
 
     private ChatController(OpenAiChatModel openAiChatModel ,OllamaChatModel ollamaChatModel )
     {
@@ -33,10 +44,33 @@ public class ChatController {
     public String getOllamaResponse(@RequestBody String message)
     {
         //return _ollamaChatModel.call(message);
-        return _chatClient.prompt()
+        return _ollamaChatClient.prompt()
                 .system("Give short and precise technical answers.")
                 .user(message)
                 .call()
                 .content();
+    }
+
+    @PostMapping("/openai/metadata")
+    public String getOpenAIResponseMetadata(@RequestBody String message)
+    {
+        return _openAiChatClient.prompt()
+            .system("Give short and precise technical answers.")
+            .user(message)
+            .call()
+            .chatResponse()
+                .getMetadata().toString();
+    }
+
+    @PostMapping("/openai/model")
+    public AiResponse getOpenAIResponseModel(@RequestBody String message) {
+
+        Prompt pmt = new Prompt(message) ;
+
+        return _openAiChatClient.prompt(pmt)
+//                .system("Give short and precise technical answers with all details.")
+//                .user(message)
+                .call()
+                .entity(AiResponse.class);
     }
 }

@@ -11,9 +11,18 @@ spring:
         options:
           model: gpt-5.1
           temperature: 0.7
+          max-completion-tokens: 300
+          max-tokens: 500
     ollama:
       base-url: http://localhost:11434
       chat:
         options:
+          max-completion-tokens: 200
+          max-tokens: 500
           model: llama3.2:3b
           temperature: 0.7
+
+logging:
+  level:
+    org.springframework.ai: DEBUG
+    org.springframework.ai.chat.client.advisor: DEBUG

@@ -1,5 +1,6 @@
 package com.example.springai.controller;
 
+import com.example.springai.advisors.CustomRemoveChatSafeGuardAdvisor;
 import com.example.springai.models.AiResponse;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -21,6 +22,7 @@ public class ChatController {
 
     private final OpenAiChatModel _openAiChatModel;
     private final OllamaChatModel _ollamaChatModel;
+    private final CustomRemoveChatSafeGuardAdvisor _safeGuardAdvisor;
 
 
 
@@ -33,11 +35,12 @@ public class ChatController {
     private ChatClient _openAiChatClient;
 
 
-    private ChatController(OpenAiChatModel openAiChatModel ,OllamaChatModel ollamaChatModel )
+    private ChatController(OpenAiChatModel openAiChatModel , OllamaChatModel ollamaChatModel, CustomRemoveChatSafeGuardAdvisor safeGuardAdvisor)
     {
 
         _openAiChatModel = openAiChatModel;
         _ollamaChatModel = ollamaChatModel;
+        _safeGuardAdvisor = safeGuardAdvisor;
     }
     @PostMapping("/openai/chat")
     public String getOpenAIResponse(@RequestBody String message)
@@ -95,9 +98,27 @@ public class ChatController {
 
         Prompt pmt = new Prompt(message) ;
 
-        return _openAiChatClient.prompt(pmt)
+        return _openAiChatClient
+                .prompt(pmt)
 //                .system("Give short and precise technical answers with all details.")
 //                .user(message)
+                //.advisors(_safeGuardAdvisor)
+
+                .call()
+                .entity(AiResponse.class);
+    }
+
+
+    @PostMapping("/openai/safe")
+    public AiResponse getOpenAISafeResponseModel(@RequestBody String message) {
+
+        Prompt pmt = new Prompt(message);
+
+        return _openAiChatClient
+                .prompt(pmt)
+                .advisors(advisor -> advisor
+                        .advisors(_safeGuardAdvisor)
+                        .param(ChatMemory.CONVERSATION_ID, "user1"))
                 .call()
                 .entity(AiResponse.class);
     }

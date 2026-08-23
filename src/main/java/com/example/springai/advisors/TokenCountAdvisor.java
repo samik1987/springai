@@ -6,9 +6,11 @@ import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
+import org.springframework.stereotype.Component;
 
 import java.util.logging.Logger;
 
+@Component
 public class TokenCountAdvisor  implements CallAdvisor {
     //Logger logger = (Logger) LoggerFactory.getLogger(TokenCountAdvisor.class);
 
